@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Öğrenci Takip Sistemi</title>
+    <link rel="stylesheet" href ="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Giriş ve Kayıt Ekranı -->
+    <section id="authSection" class="auth-container">
+        <div class="auth-box">
+            <h2 id="authTitle">Giriş Yap</h2>
+            <form id="authForm">
+                <input type="text" id="authUsername" placeholder="Kullanıcı Adı" required>
+                <input type="password" id="authPassword" placeholder="Şifre" required>
+                <select id="authRole" style="display: none;">
+                    <option value="student">Öğrenci</option>
+                    <option value="teacher">Hoca</option>
+                </select>
+                <button type="submit" id="authSubmitBtn">Giriş Yap</button>
+            </form>
+            <p class="auth-toggle">
+                Hesabın yok mu? <span id="toggleAuthMode">Kayıt Ol</span>
+            </p>
+        </div>
+    </section>
+    <header id="mainHeader" style="display: none;">
+        <div>
+            <h1>Öğrenci Takip Sistemi</h1>
+            <small id="userGreeting" style="color: #94a3b8;"></small>
+        </div>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <input type="text" id="searchInput" placeholder="Öğrenci ara...">
+            <button id="logoutBtn" class="delete-btn" style="padding: 0.6rem 1rem;">Çıkış Yap</button>
+        </div>
+    </header>
+
+    <main id="mainContent" style="display: none;">
+        <!-- Özet Kartları -->
+        <section id="stats">
+            <div class="card">
+                <h3>Toplam Öğrenci</h3>
+                <p id="totalStudents">0</p>
+            </div>
+            <div class="card">
+                <h3>Sınıf Ortalaması</h3>
+                <p id="averageGrade">0</p>
+            </div>
+            <div class="card">
+                <h3>En Yüksek Not</h3>
+                <p id="highestGrade">-</p>
+            </div>
+        </section>
+
+        <!-- Yeni Öğrenci Ekleme Formu -->
+        <section id="add-student">
+            <h2>Yeni Öğrenci Ekle</h2>
+            <form id="studentForm">
+                <input type="text" id="studentName" placeholder="Öğrenci Adı" required>
+                <input type="text" id="studentCourse" placeholder="Ders Adı" required>
+                <input type="number" id="studentGrade" placeholder="Not (0-100)" min="0" max="100" required>
+                <button type="submit">Ekle</button>
+            </form>
+        </section>
+
+        <!-- Tablo ve Grafik Alanı -->
+        <section id="content-grid">
+            <div class="table-container">
+                <h2>Öğrenci Listesi</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Öğrenci Adı</th>
+                            <th>Ders</th>
+                            <th>Not</th>
+                            <th>Durum</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTableBody">
+                        <!-- JS ile dinamik dolacak -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="chart-container">
+                <h2>Not Dağılımı</h2>
+                <canvas id="gradeChart"></canvas>
+                <div class="chart-container">
+                <h2>Not Dağılımı</h2>
+                <canvas id="gradeChart"></canvas>
+
+                <h2 style="margin-top: 2rem;">Ders Ortalamaları</h2>
+                <canvas id="courseChart"></canvas>
+            </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
