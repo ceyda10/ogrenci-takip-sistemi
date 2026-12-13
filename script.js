@@ -32,51 +32,20 @@ function renderAll(filteredStudents = students) {
     updateCourseChart();
     localStorage.setItem('students', JSON.stringify(students));
 }
-// Giriş yapan kullanıcının kendi satırı olup olmadığını kontrol eder
-function isOwnRecord(student, currentUser) {
-    if (!currentUser) return false;
-    // Öğrenci numarası eşleşiyorsa (örneğin girişte numara girildiyse veya kullanıcı adı numaraysa)
-    if (currentUser.number && student.number && String(currentUser.number).trim() === String(student.number).trim()) {
-        return true;
-    }
-    if (currentUser.name && student.number && String(currentUser.name).trim() === String(student.number).trim()) {
-        return true;
-    }
-    // İsim eşleşiyorsa (Google ile girişte ad soyad geldiğinde)
-    if (currentUser.name && student.name) {
-        const userName = currentUser.name.trim().toLowerCase();
-        const studentName = student.name.trim().toLowerCase();
-        return userName === studentName || userName.startsWith(studentName) || studentName.startsWith(userName);
-    }
-    return false;
-}
 
 // İsim maskeleme (Hoca veya öğrencinin kendi satırıysa açık, diğerleri "C**** K****")
 function formatStudentName(student, currentUser) {
+    const fullName = typeof student === 'string' ? student : student.name;
     if (currentUser.role !== 'Öğrenci' && currentUser.role !== 'student') {
-        return student.name;
+        return fullName;
     }
-    if (isOwnRecord(student, currentUser)) {
-        return `${student.name} <span style="color:#ec4899; font-weight:600;">(Siz)</span>`;
-    }
-    return student.name
+    return fullName
         .trim()
         .split(/\s+/)
         .map(part => part.charAt(0).toUpperCase() + '****')
         .join(' ');
 }
 
-// Numara maskeleme (Hoca veya öğrencinin kendi satırıysa açık, diğerleri "2****")
-function formatStudentNumber(student, currentUser) {
-    if (!student.number) return '-';
-    if (currentUser.role !== 'Öğrenci' && currentUser.role !== 'student') {
-        return student.number;
-    }
-    if (isOwnRecord(student, currentUser)) {
-        return student.number;
-    }
-    return String(student.number).trim().charAt(0) + '****';
-}
 // 3. Tabloyu Oluşturma
 function renderTable(data) {
     studentTableBody.innerHTML = '';
@@ -93,7 +62,7 @@ const isTeacher = currentUser.role !== 'Öğrenci' && currentUser.role !== 'stud
 
         const row = document.createElement('tr');
         row.innerHTML = `
-        <td>${formatStudentNumber(student, currentUser)}</td>
+        <td>${student.number || '-'}</td>
 <td>${formatStudentName(student, currentUser)}</td>
             <td>${student.course}</td>
             <td><strong>${student.grade}</strong></td>
