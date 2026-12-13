@@ -3,10 +3,10 @@ const SUPABASE_ANON_KEY = 'sb_publishable_-6JJZDcxf_CeYRF4WERESw_RJVsZ6EB';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // 1. Başlangıç Verileri ve localStorage Kontrolü
 let students = JSON.parse(localStorage.getItem('students')) || [
-    { id: 1, name: "Ceyda", course: "Web Tasarımı", grade: 95 },
-    { id: 2, name: "Deniz", course: "Algoritma", grade: 90 },
-    { id: 3, name: "Seda", course: "İstatistik", grade: 70 },
-    { id: 4, name: "Atahan", course: "Veri Tabanı", grade: 65 }
+    { id: 1, number: "20250101", name: "Ceyda", course: "Web Tasarımı", grade: 95 },
+    { id: 2, number: "20250102", name: "Deniz", course: "Algoritma", grade: 90 },
+    { id: 3, number: "20250103", name: "Seda", course: "İstatistik", grade: 70 },
+    { id: 4, number: "20250104", name: "Atahan", course: "Veri Tabanı", grade: 65 }
 ];
 
 // HTML Elementlerini Seçme
@@ -48,7 +48,7 @@ function renderTable(data) {
     studentTableBody.innerHTML = '';
 
     if (data.length === 0) {
-        studentTableBody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Kayıtlı öğrenci bulunamadı.</td></tr>';
+        studentTableBody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Kayıtlı öğrenci bulunamadı.</td></tr>';
         return;
     }
 const currentUser = JSON.parse(localStorage.getItem('currentUser')) || { role: 'Öğrenci' };
@@ -58,7 +58,8 @@ const currentUser = JSON.parse(localStorage.getItem('currentUser')) || { role: '
 
         const row = document.createElement('tr');
         row.innerHTML = `
-            <td>${formatStudentName(student.name, currentUser.role)}</td>
+        <td>${student.number || '-'}</td>    
+        <td>${formatStudentName(student.name, currentUser.role)}</td>
             <td>${student.course}</td>
             <td><strong>${student.grade}</strong></td>
             <td style="color: ${statusColor}; font-weight: 600;">${status}</td>
@@ -103,18 +104,19 @@ document.getElementById('googleLoginBtn').addEventListener('click', async () => 
 // 5. Yeni Öğrenci Ekleme
 studentForm.addEventListener('submit', (e) => {
     e.preventDefault(); // Sayfanın yenilenmesini engeller
-
+    const number = document.getElementById('studentNumber').value.trim();
     const name = document.getElementById('studentName').value.trim();
     const course = document.getElementById('studentCourse').value.trim();
     const grade = parseInt(document.getElementById('studentGrade').value);
 
-    if (!name || !course || isNaN(grade) || grade < 0 || grade > 100) {
+    if (!number || !name || !course || isNaN(grade) || grade < 0 || grade > 100) {
         alert("Lütfen geçerli bilgiler ve 0-100 arası bir not giriniz.");
         return;
     }
 
     const newStudent = {
         id: Date.now(), // Benzersiz ID oluşturur
+        number: number,
         name: name,
         course: course,
         grade: grade
