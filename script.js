@@ -1,4 +1,4 @@
-const SUPABASE_URL = 'https://xwzaefzcpwgnffxhmyvh.supabase.co/rest/v1/';
+const SUPABASE_URL = 'https://xwzaefzcpwgnffxhmyvh.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_-6JJZDcxf_CeYRF4WERESw_RJVsZ6EB';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // 1. Başlangıç Verileri ve localStorage Kontrolü
