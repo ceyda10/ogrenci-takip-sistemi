@@ -34,10 +34,21 @@ function renderAll(filteredStudents = students) {
 }
 // Giriş yapan kullanıcının kendi satırı olup olmadığını kontrol eder
 function isOwnRecord(student, currentUser) {
-    if (!currentUser || !currentUser.name) return false;
-    const userName = currentUser.name.trim().toLowerCase();
-    const studentName = student.name.trim().toLowerCase();
-    return userName === studentName || userName.startsWith(studentName) || studentName.startsWith(userName);
+    if (!currentUser) return false;
+    // Öğrenci numarası eşleşiyorsa (örneğin girişte numara girildiyse veya kullanıcı adı numaraysa)
+    if (currentUser.number && student.number && String(currentUser.number).trim() === String(student.number).trim()) {
+        return true;
+    }
+    if (currentUser.name && student.number && String(currentUser.name).trim() === String(student.number).trim()) {
+        return true;
+    }
+    // İsim eşleşiyorsa (Google ile girişte ad soyad geldiğinde)
+    if (currentUser.name && student.name) {
+        const userName = currentUser.name.trim().toLowerCase();
+        const studentName = student.name.trim().toLowerCase();
+        return userName === studentName || userName.startsWith(studentName) || studentName.startsWith(userName);
+    }
+    return false;
 }
 
 // İsim maskeleme (Hoca veya öğrencinin kendi satırıysa açık, diğerleri "C**** K****")
@@ -75,6 +86,7 @@ function renderTable(data) {
         return;
     }
 const currentUser = JSON.parse(localStorage.getItem('currentUser')) || { role: 'Öğrenci' };
+const isTeacher = currentUser.role !== 'Öğrenci' && currentUser.role !== 'student';
     data.forEach(student => {
         const status = student.grade >= 50 ? 'Geçti' : 'Kaldı';
         const statusColor = student.grade >= 50 ? '#16a34a' : '#dc2626';
@@ -87,9 +99,11 @@ const currentUser = JSON.parse(localStorage.getItem('currentUser')) || { role: '
             <td><strong>${student.grade}</strong></td>
             <td style="color: ${statusColor}; font-weight: 600;">${status}</td>
            <td>
-                <button class="edit-btn" onclick="editGrade(${student.id})">Düzenle</button>
-                <button class="delete-btn" onclick="deleteStudent(${student.id})">Sil</button>
-            </td>
+    ${isTeacher ? `
+        <button class="edit-btn" onclick="editGrade(${student.id})">Düzenle</button>
+        <button class="delete-btn" onclick="deleteStudent(${student.id})">Sil</button>
+    ` : '<span style="color:#9ca3af; font-size:0.85rem;">Salt Okunur</span>'}
+</td>
         `;
         studentTableBody.appendChild(row);
     });
@@ -110,7 +124,8 @@ function updateStats() {
     averageGradeEl.textContent = avg;
 
     const highest = students.reduce((max, s) => (s.grade > max.grade ? s : max), students[0]);
-    highestGradeEl.textContent = `${highest.grade} (${highest.name})`;
+    const currentUser = JSON.parse(localStorage.getItem('currentUser')) || { role: 'Öğrenci' };
+highestGradeEl.innerHTML = `${highest.grade} (${formatStudentName(highest, currentUser)})`;
 }
 document.getElementById('googleLoginBtn').addEventListener('click', async () => {
     const { error } = await supabaseClient.auth.signInWithOAuth({
