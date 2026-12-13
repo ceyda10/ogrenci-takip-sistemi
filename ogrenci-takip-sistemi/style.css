@@ -294,3 +294,38 @@ th {
 header h1 {
     color: #18181b;
 }
+.auth-divider {
+    display: flex;
+    align-items: center;
+    margin: 1rem 0;
+    color: #a1a1aa;
+    font-size: 0.85rem;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background-color: #3f3f46;
+}
+
+.auth-divider span {
+    padding: 0 0.75rem;
+}
+
+.google-btn {
+    width: 100%;
+    padding: 0.8rem;
+    background-color: #ffffff;
+    color: #18181b;
+    border: 1px solid #f472b6;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+.google-btn:hover {
+    background-color: #fce7f3;
+}

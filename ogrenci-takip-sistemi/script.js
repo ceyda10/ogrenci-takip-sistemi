@@ -1,3 +1,6 @@
+const SUPABASE_URL = 'https://xwzaefzcpwgnffxhmyvh.supabase.co/rest/v1/';
+const SUPABASE_ANON_KEY = 'sb_publishable_-6JJZDcxf_CeYRF4WERESw_RJVsZ6EB';
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // 1. Başlangıç Verileri ve localStorage Kontrolü
 let students = JSON.parse(localStorage.getItem('students')) || [
     { id: 1, name: "Ceyda", course: "Web Tasarımı", grade: 95 },
@@ -75,7 +78,18 @@ function updateStats() {
     const highest = students.reduce((max, s) => (s.grade > max.grade ? s : max), students[0]);
     highestGradeEl.textContent = `${highest.grade} (${highest.name})`;
 }
+document.getElementById('googleLoginBtn').addEventListener('click', async () => {
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+            redirectTo: 'https://ceyda10.github.io/ogrenci-takip-sistemi/'
+        }
+    });
 
+    if (error) {
+        alert('Google ile giriş başlatılamadı: ' + error.message);
+    }
+});
 // 5. Yeni Öğrenci Ekleme
 studentForm.addEventListener('submit', (e) => {
     e.preventDefault(); // Sayfanın yenilenmesini engeller
@@ -294,7 +308,8 @@ authForm.addEventListener('submit', (e) => {
 });
 
 // Çıkış Yapma
-logoutBtn.addEventListener('click', () => {
+logoutBtn.addEventListener('click', async () => {
+    await supabaseClient.auth.signOut () ;
     currentUser = null;
     localStorage.removeItem('currentUser');
     checkAuth();
@@ -326,3 +341,25 @@ function checkAuth() {
 
 // Sayfa açıldığında oturumu kontrol et
 checkAuth();
+supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_IN' && session) {
+        const googleUser = session.user;
+        const displayName = googleUser.user_metadata.full_name || googleUser.email.split('@')[0];
+        
+        const userObj = {
+            username: displayName,
+            role: 'Öğrenci' // Google ile girenleri Hoca yapmak istersen burayı 'Hoca' yapabilirsin
+        };
+
+        localStorage.setItem('currentUser', JSON.stringify(userObj));
+        
+        // Mevcut giriş sonrası ekran açma fonksiyonunu çağır
+        if (typeof showDashboard === 'function') {
+            showDashboard(userObj);
+        } else {
+            document.getElementById('authContainer').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'block';
+            document.getElementById('userGreeting').textContent = `Hoş geldin, ${userObj.username} (${userObj.role})`;
+        }
+    }
+});
