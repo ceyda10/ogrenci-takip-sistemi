@@ -32,7 +32,17 @@ function renderAll(filteredStudents = students) {
     updateCourseChart();
     localStorage.setItem('students', JSON.stringify(students));
 }
-
+// Öğrenci rolü için isimleri maskeleme (Örn: "Ceyda Köken" -> "C**** K****")
+function formatStudentName(fullName, role) {
+    if (role !== 'Öğrenci' && role !== 'student') {
+        return fullName;
+    }
+    return fullName
+        .trim()
+        .split(/\s+/)
+        .map(part => part.charAt(0).toUpperCase() + '****')
+        .join(' ');
+}
 // 3. Tabloyu Oluşturma
 function renderTable(data) {
     studentTableBody.innerHTML = '';
@@ -41,14 +51,14 @@ function renderTable(data) {
         studentTableBody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Kayıtlı öğrenci bulunamadı.</td></tr>';
         return;
     }
-
+const currentUser = JSON.parse(localStorage.getItem('currentUser')) || { role: 'Öğrenci' };
     data.forEach(student => {
         const status = student.grade >= 50 ? 'Geçti' : 'Kaldı';
         const statusColor = student.grade >= 50 ? '#16a34a' : '#dc2626';
 
         const row = document.createElement('tr');
         row.innerHTML = `
-            <td>${student.name}</td>
+            <td>${formatStudentName(student.name, currentUser.role)}</td>
             <td>${student.course}</td>
             <td><strong>${student.grade}</strong></td>
             <td style="color: ${statusColor}; font-weight: 600;">${status}</td>
