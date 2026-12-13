@@ -43,6 +43,15 @@ function formatStudentName(fullName, role) {
         .map(part => part.charAt(0).toUpperCase() + '****')
         .join(' ');
 }
+// Öğrenci rolü için numaraları maskeleme (Örn: "20250101" -> "2*******" veya "2****")
+function formatStudentNumber(studentNumber, role) {
+    if (!studentNumber) return '-';
+    if (role !== 'Öğrenci' && role !== 'student') {
+        return studentNumber;
+    }
+    const str = String(studentNumber).trim();
+    return str.slice(0, 4) + '****';
+}
 // 3. Tabloyu Oluşturma
 function renderTable(data) {
     studentTableBody.innerHTML = '';
@@ -58,7 +67,7 @@ const currentUser = JSON.parse(localStorage.getItem('currentUser')) || { role: '
 
         const row = document.createElement('tr');
         row.innerHTML = `
-        <td>${student.number || '-'}</td>    
+        <td>${formatStudentNumber(student.number, currentUser.role)}</td> 
         <td>${formatStudentName(student.name, currentUser.role)}</td>
             <td>${student.course}</td>
             <td><strong>${student.grade}</strong></td>
