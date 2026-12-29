@@ -424,6 +424,21 @@
     };
     const statusBadge = (rec) => { const [c, t] = STATUS[statusOf(rec)]; return `<span class="badge ${c}">${t}</span>`; };
 
+    function letterGradeOf(avg) {
+  if (avg === null || avg === undefined || Number.isNaN(avg)) return null;
+  if (avg >= 90) return { letter: 'AA', gpa: 4.0, cls: 'lg-high' };
+  if (avg >= 85) return { letter: 'BA', gpa: 3.5, cls: 'lg-high' };
+  if (avg >= 80) return { letter: 'BB', gpa: 3.0, cls: 'lg-high' };
+  if (avg >= 70) return { letter: 'CB', gpa: 2.5, cls: 'lg-high' };
+  if (avg >= 60) return { letter: 'CC', gpa: 2.0, cls: 'lg-mid' };
+  if (avg >= 55) return { letter: 'DC', gpa: 1.5, cls: 'lg-mid' };
+  if (avg >= 50) return { letter: 'DD', gpa: 1.0, cls: 'lg-mid' };
+  return { letter: 'FF', gpa: 0.0, cls: 'lg-low' };
+}
+const letterBadge = (avg) => {
+  const lg = letterGradeOf(avg);
+  return lg ? `<span class="letter-badge ${lg.cls}" title="4'lük: ${lg.gpa.toFixed(2)}">${lg.letter}</span>` : '';
+};
     // Her satır bir sınav notu → öğrenci × ders kayıtlarına gruplanır.
     function buildRecords() {
         const map = new Map();
@@ -493,7 +508,7 @@
                 <td>${esc(r.course)}</td>
                 <td>${examChips(r)}</td>
                 <td><div class="grade-cell"><strong>${fmt(r.avg)}</strong><span class="bar"><span class="${gradeClass(r.avg)}" style="width:${r.avg || 0}%"></span></span></div></td>
-                <td>${statusBadge(r)}</td>
+                <td>${statusBadge(r)} ${letterBadge(r.avg)}</td>
                 ${isTeacher() ? `<td class="actions">
                     <button class="btn btn-ghost btn-icon sm" data-edit="${esc(r.key)}" title="Notları düzenle">${ICON_EDIT}</button>
                     <button class="btn btn-ghost btn-icon sm danger" data-delete="${esc(r.key)}" title="Bu dersin notlarını sil">${ICON_DEL}</button>
@@ -544,7 +559,7 @@
             const c = courseById(r.course_id);
             return `
             <div class="my-card">
-                <div class="my-card-head"><small>${esc(r.course)}</small>${statusBadge(r)}</div>
+                <div class="my-card-head"><small>${esc(r.course)}</small><span>${statusBadge(r)} ${letterBadge(r.avg)}</span></div>
                 <strong class="${gradeClass(r.avg)}-text">${fmt(r.avg)}</strong>
                 <span class="muted small">${r.complete ? 'Dönem ortalaması' : `Kısmi ortalama · ${r.done}/${r.total} sınav`}</span>
                 <ul class="exam-list">${(c ? c.assessments : []).map((a) => {

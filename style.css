@@ -365,3 +365,17 @@ body:not(.is-teacher) .teacher-only { display: none !important; }
     .cm-new { flex-direction: column; }
     .exam-foot .btn { width: 100%; }
 }
+.letter-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin-left: 6px;
+}
+.lg-high { background: rgba(16, 185, 129, 0.14); color: var(--green); }
+.lg-mid  { background: rgba(245, 158, 11, 0.14); color: var(--amber); }
+.lg-low  { background: rgba(239, 68, 68, 0.14);  color: var(--red); }
