@@ -439,6 +439,86 @@ const letterBadge = (avg) => {
   const lg = letterGradeOf(avg);
   return lg ? `<span class="letter-badge ${lg.cls}" title="4'lük: ${lg.gpa.toFixed(2)}">${lg.letter}</span>` : '';
 };
+// Eksik sınavları olan bir derste hedef ortalamaya ulaşmak için gereken notu hesaplar
+function neededForTarget(rec, targetAvg) {
+  let earned = 0;
+  let remainingWeight = 0;
+
+  (rec.exams || []).forEach((ex) => {
+    const w = Number(ex.weight) > 1 ? Number(ex.weight) / 100 : Number(ex.weight);
+    const hasScore = ex.score !== null && ex.score !== undefined && ex.score !== '' && !Number.isNaN(Number(ex.score));
+    if (hasScore) {
+      earned += Number(ex.score) * w;
+    } else {
+      remainingWeight += w;
+    }
+  });
+
+  if (remainingWeight <= 0) return null; // Tüm sınavlar girilmiş
+  return (targetAvg - earned) / remainingWeight;
+}
+
+function formatNeeded(val) {
+  if (val === null) return '<span class="muted">-</span>';
+  if (val <= 0) return '<span style="color:var(--green);font-weight:600">Zaten garanti</span>';
+  if (val > 100) return `<span style="color:var(--red);font-weight:600">Ulaşılamaz (${val.toFixed(1)})</span>`;
+  return `<strong>${val.toFixed(1)}</strong>`;
+}
+
+function openTargetModal(rec) {
+  const targets = [
+    { label: 'AA (4.00)', avg: 90 },
+    { label: 'BA (3.50)', avg: 85 },
+    { label: 'BB (3.00)', avg: 80 },
+    { label: 'CB (2.50)', avg: 70 },
+    { label: 'CC (2.00)', avg: 60 },
+    { label: 'DC (1.50)', avg: 55 },
+    { label: 'DD (1.00 - Geçme)', avg: 50 },
+  ];
+
+  const rowsHtml = targets.map((t) => {
+    const needed = neededForTarget(rec, t.avg);
+    return `
+      <tr>
+        <td>${t.label} <span class="muted">(${t.avg})</span></td>
+        <td style="text-align:right">${formatNeeded(needed)}</td>
+      </tr>`;
+  }).join('');
+
+  $('#modalTitle').textContent = `🎯 Hedef Not: ${rec.course}`;
+  $('#modalBody').innerHTML = `
+    <p class="muted" style="margin-bottom:12px">
+      ${esc(rec.student_name)} — Kalan sınav(lar)dan hedef ortalamaya ulaşmak için gereken en düşük not:
+    </p>
+    <table style="width:100%;border-collapse:collapse;margin-bottom:14px">
+      <thead>
+        <tr>
+          <th style="text-align:left;padding:6px 0;border-bottom:1px solid var(--border)">Hedef Harf Notu</th>
+          <th style="text-align:right;padding:6px 0;border-bottom:1px solid var(--border)">Gereken Not</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+    <div style="display:flex;gap:8px;align-items:center;padding-top:10px;border-top:1px solid var(--border)">
+      <label for="customTargetInput" style="font-size:.9rem;white-space:nowrap">Özel hedef:</label>
+      <input id="customTargetInput" type="number" min="0" max="100" step="1" placeholder="Örn: 75" style="width:90px">
+      <span id="customTargetResult" style="margin-left:auto;font-size:.92rem"></span>
+    </div>
+  `;
+
+  $('#modal').hidden = false;
+
+  const input = $('#customTargetInput');
+  const out = $('#customTargetResult');
+  input.addEventListener('input', () => {
+    const val = Number(input.value);
+    if (!input.value || Number.isNaN(val)) {
+      out.innerHTML = '';
+      return;
+    }
+    out.innerHTML = formatNeeded(neededForTarget(rec, val));
+  });
+}
     // Her satır bir sınav notu → öğrenci × ders kayıtlarına gruplanır.
     function buildRecords() {
         const map = new Map();
@@ -508,7 +588,10 @@ const letterBadge = (avg) => {
                 <td>${esc(r.course)}</td>
                 <td>${examChips(r)}</td>
                 <td><div class="grade-cell"><strong>${fmt(r.avg)}</strong><span class="bar"><span class="${gradeClass(r.avg)}" style="width:${r.avg || 0}%"></span></span></div></td>
-                <td>${statusBadge(r)} ${letterBadge(r.avg)}</td>
+                <td>
+  ${statusBadge(r)} ${letterBadge(r.avg)}
+  ${!r.complete ? `<button class="btn btn-ghost btn-icon sm" data-target="${esc(r.key)}" title="Hedef not hesapla">🎯</button>` : ''}
+</td>
                 ${isTeacher() ? `<td class="actions">
                     <button class="btn btn-ghost btn-icon sm" data-edit="${esc(r.key)}" title="Notları düzenle">${ICON_EDIT}</button>
                     <button class="btn btn-ghost btn-icon sm danger" data-delete="${esc(r.key)}" title="Bu dersin notlarını sil">${ICON_DEL}</button>
@@ -1056,3 +1139,89 @@ const letterBadge = (avg) => {
         history.replaceState(null, '', redirectUrl());
     }
 })();
+// Eksik sınavları olan bir derste hedef ortalamaya ulaşmak için gereken notu hesaplar
+function neededForTarget(rec, targetAvg) {
+  let earned = 0;
+  let remainingWeight = 0;
+
+  (rec.exams || []).forEach((ex) => {
+    const w = Number(ex.weight) > 1 ? Number(ex.weight) / 100 : Number(ex.weight);
+    const hasScore = ex.score !== null && ex.score !== undefined && ex.score !== '' && !Number.isNaN(Number(ex.score));
+    if (hasScore) {
+      earned += Number(ex.score) * w;
+    } else {
+      remainingWeight += w;
+    }
+  });
+
+  if (remainingWeight <= 0) return null; // Tüm sınavlar girilmiş
+  return (targetAvg - earned) / remainingWeight;
+}
+
+function formatNeeded(val) {
+  if (val === null) return '<span class="muted">-</span>';
+  if (val <= 0) return '<span style="color:var(--green);font-weight:600">Zaten garanti</span>';
+  if (val > 100) return `<span style="color:var(--red);font-weight:600">Ulaşılamaz (${val.toFixed(1)})</span>`;
+  return `<strong>${val.toFixed(1)}</strong>`;
+}
+
+function openTargetModal(rec) {
+  const targets = [
+    { label: 'AA (4.00)', avg: 90 },
+    { label: 'BA (3.50)', avg: 85 },
+    { label: 'BB (3.00)', avg: 80 },
+    { label: 'CB (2.50)', avg: 70 },
+    { label: 'CC (2.00)', avg: 60 },
+    { label: 'DC (1.50)', avg: 55 },
+    { label: 'DD (1.00 - Geçme)', avg: 50 },
+  ];
+
+  const rowsHtml = targets.map((t) => {
+    const needed = neededForTarget(rec, t.avg);
+    return `
+      <tr>
+        <td>${t.label} <span class="muted">(${t.avg})</span></td>
+        <td style="text-align:right">${formatNeeded(needed)}</td>
+      </tr>`;
+  }).join('');
+
+  $('#modalTitle').textContent = `🎯 Hedef Not: ${rec.course}`;
+  $('#modalBody').innerHTML = `
+    <p class="muted" style="margin-bottom:12px">
+      ${esc(rec.student_name)} — Kalan sınav(lar)dan hedef ortalamaya ulaşmak için gereken en düşük not:
+    </p>
+    <table style="width:100%;border-collapse:collapse;margin-bottom:14px">
+      <thead>
+        <tr>
+          <th style="text-align:left;padding:6px 0;border-bottom:1px solid var(--border)">Hedef Harf Notu</th>
+          <th style="text-align:right;padding:6px 0;border-bottom:1px solid var(--border)">Gereken Not</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+    <div style="display:flex;gap:8px;align-items:center;padding-top:10px;border-top:1px solid var(--border)">
+      <label for="customTargetInput" style="font-size:.9rem;white-space:nowrap">Özel hedef:</label>
+      <input id="customTargetInput" type="number" min="0" max="100" step="1" placeholder="Örn: 75" style="width:90px">
+      <span id="customTargetResult" style="margin-left:auto;font-size:.92rem"></span>
+    </div>
+  `;
+
+  $('#modal').hidden = false;
+
+  const input = $('#customTargetInput');
+  const out = $('#customTargetResult');
+  input.addEventListener('input', () => {
+    const val = Number(input.value);
+    if (!input.value || Number.isNaN(val)) {
+      out.innerHTML = '';
+      return;
+    }
+    out.innerHTML = formatNeeded(neededForTarget(rec, val));
+  });
+}
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-target]');
+  if (!btn) return;
+  const rec = state.records.find((r) => r.key === btn.dataset.target);
+  if (rec) openTargetModal(rec);
+});
