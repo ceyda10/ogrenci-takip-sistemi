@@ -379,3 +379,29 @@ body:not(.is-teacher) .teacher-only { display: none !important; }
 .lg-high { background: rgba(16, 185, 129, 0.14); color: var(--green); }
 .lg-mid  { background: rgba(245, 158, 11, 0.14); color: var(--amber); }
 .lg-low  { background: rgba(239, 68, 68, 0.14);  color: var(--red); }
+/* Üst çubuğun tamamını pembe yap */
+header, .topbar {
+  background: linear-gradient(135deg, #ec4899, #db2777) !important;
+  color: #ffffff !important;
+  border-bottom: none !important;
+}
+
+/* Başlık ve içindeki yazıların beyaz ve okunaklı olması için */
+header h1, .topbar h1,
+header .brand, .topbar .brand,
+header .brand-name, .topbar .brand-name,
+header .user-name, .topbar .user-name,
+header .muted, .topbar .muted {
+  color: #ffffff !important;
+}
+
+/* Sağdaki çıkış / ikon butonlarının pembe zeminde net görünmesi için */
+header button, .topbar button {
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+
+header button:hover, .topbar button:hover {
+  background: rgba(255, 255, 255, 0.25) !important;
+}
